@@ -6,9 +6,9 @@ export const VaultService = {
   /**
    * Appends an entry to the daily note.
    */
-  async appendEntry(entry: string): Promise<void> {
+  async appendEntry(entry: string, date: Date = new Date()): Promise<void> {
     const settings = await SettingsService.loadSettings();
-    const fileName = this.getTodayFileName(settings.dailyNoteFormat);
+    const fileName = this.getFileName(date, settings.dailyNoteFormat);
     const header = settings.headerName;
 
     if (!settings.vaultUri) {
@@ -118,8 +118,10 @@ export const VaultService = {
   },
 
   getTodayFileName(format: string = 'YYYY-MM-DD.md'): string {
-    const date = new Date();
-    
+    return this.getFileName(new Date(), format);
+  },
+
+  getFileName(date: Date, format: string = 'YYYY-MM-DD.md'): string {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

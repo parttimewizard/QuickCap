@@ -8,8 +8,8 @@ import * as Linking from 'expo-linking';
 import { Colors } from '../constants/Colors';
 import { VaultService } from '../services/VaultService';
 import { SettingsService, AppSettings } from '../services/SettingsService';
-
 import { QuickCapWidget } from '../components/widget/QuickCapWidget';
+import { DateSelector } from '../components/DateSelector';
 
 export default function Home() {
   const router = useRouter();
@@ -21,6 +21,7 @@ export default function Home() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [config, setConfig] = useState<AppSettings | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   const nameInputRef = useRef<TextInput>(null);
   const amountInputRef = useRef<TextInput>(null);
@@ -138,9 +139,9 @@ export default function Home() {
     const entry = `- ${item} $${amount} ${tagsString}`.trim();
 
     try {
-      await VaultService.appendEntry(entry);
+      await VaultService.appendEntry(entry, selectedDate);
       // Clear widget draft after successful capture
-      const emptyDraft = { item: null, amount: null, category: null, pricePage: 0 };
+      const emptyDraft = { item: null, amount: null, category: null, pricePage: 0, itemPage: 0, categoryPage: 0 };
       await SettingsService.saveDraft(emptyDraft);
       requestWidgetUpdate({
         widgetName: 'QuickCapWidget',
@@ -181,6 +182,9 @@ export default function Home() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Date Selector */}
+        <DateSelector selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+
         {/* Main Input */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Item</Text>
